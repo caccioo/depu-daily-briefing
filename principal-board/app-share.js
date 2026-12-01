@@ -3,10 +3,11 @@
 
 /* ============ 数据层（云端） ============ */
 let DB = { meetings: [], principalEvals: [], monthlyCards: [] };
-let isAdmin = !window._SHARE_MODE;
+let isAdmin = false;
 let state = { principal: '', startDate: '', endDate: '' };
 let editingMeetingId = null;
 let lastPrincipal = null;
+const LOCAL_ADMIN_PASSWORD = null;
 
 /* ============ 工具 ============ */
 function pad(n){return String(n).padStart(2,'0');}
@@ -860,24 +861,27 @@ function flash(id){const el=document.getElementById(id);el.classList.add('show')
 
 /* ============ 管理员登录 / 权限 ============ */
 function openLogin(){
-  if(!window._SHARE_MODE){ isAdmin=true; applyEditLock(); updateAdminUI(); return; }
-  document.getElementById('login_mask').classList.add('show');document.getElementById('login_err').textContent='';
+  const email=document.getElementById('lg_email');
+  if(email && !email.value) email.value='admin@local';
+  document.getElementById('login_mask').classList.add('show');
+  document.getElementById('login_err').textContent='';
 }
 function closeLogin(){document.getElementById('login_mask').classList.remove('show');}
 function switchTab(t){
-  document.getElementById('lt_login').classList.toggle('on',t==='login');
-  document.getElementById('lt_signup').classList.toggle('on',t==='signup');
-  document.getElementById('login_pane').classList.toggle('hidden',t!=='login');
-  document.getElementById('signup_pane').classList.toggle('hidden',t!=='signup');
+  document.getElementById('lt_login').classList.toggle('on',true);
+  document.getElementById('lt_signup').classList.remove('on');
+  document.getElementById('login_pane').classList.remove('hidden');
+  document.getElementById('signup_pane').classList.add('hidden');
   document.getElementById('login_err').textContent='';
 }
 async function doLogin(){
-  const email=document.getElementById('lg_email').value.trim();
   const pwd=document.getElementById('lg_pwd').value;
-  if(!email||!pwd){document.getElementById('login_err').textContent='请输入邮箱与密码';return;}
-  const {error}=await cloud.auth.signInWithPassword({email,password:pwd});
-  if(error){document.getElementById('login_err').textContent='登录失败：'+((error.message)||'账号或密码错误');return;}
-  await afterLogin();
+  if(!pwd){document.getElementById('login_err').textContent='请输入管理员密码';return;}
+  if(pwd===LOCAL_ADMIN_PASSWORD){
+    isAdmin=true; applyEditLock(); updateAdminUI(); closeLogin(); toast('已进入编辑模式');
+  }else{
+    document.getElementById('login_err').textContent='密码错误';
+  }
 }
 let pendingSignup=null;
 async function sendCode(){
@@ -913,9 +917,7 @@ async function afterLogin(){
   applyEditLock();updateAdminUI();closeLogin();
 }
 async function adminLogout(){
-  if(!window._SHARE_MODE){ toast('本地版保持编辑模式'); return; }
-  await cloud.auth.signOut();
-  isAdmin=false;applyEditLock();updateAdminUI();toast('已退出管理员');
+  isAdmin=false;applyEditLock();updateAdminUI();toast('已退出，当前为查阅模式');
 }
 function applyEditLock(){
   document.querySelectorAll('[data-admin-input]').forEach(el=>{el.disabled=!isAdmin;});
@@ -941,6 +943,7 @@ document.getElementById('mt_principal').addEventListener('input',e=>{state.princ
 
 async function init(){
   document.getElementById('mt_date').value=todayStr();
+  const su=document.getElementById('lt_signup'); if(su) su.style.display='none';
   buildScorePick('mt_d_guide',calcMeetingTotal);buildScorePick('mt_d_insight',calcMeetingTotal);buildScorePick('mt_d_push',calcMeetingTotal);
   buildScorePick('pe_d_judge',calcPeTotal);buildScorePick('pe_d_coord',calcPeTotal);buildScorePick('pe_d_risk',calcPeTotal);
   // 已有会话则自动判定管理员
