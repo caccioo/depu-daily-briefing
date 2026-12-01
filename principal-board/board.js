@@ -33,7 +33,7 @@
 
   // ---------- 数据 ----------
   function effective(m) {
-    const ov = overrides()[String(m.id)] || m.manualOverride;
+    const ov = SHARE ? m.manualOverride : (overrides()[String(m.id)] || m.manualOverride);
     if (ov) {
       return { guide: +ov.guide, insight: +ov.insight, push: +ov.push, score: +ov.score,
         source: 'override', confidence: 'manual', review: false, override: ov };
@@ -48,12 +48,13 @@
   function allMonthly() {
     const map = new Map();
     DB.principalEvals.forEach(r => map.set(r.principal + '|' + r.startDate, Object.assign({ source: 'manual' }, r)));
-    localMonthly().forEach(r => map.set(r.principal + '|' + r.startDate, Object.assign({ source: 'local' }, r)));
+    if (!SHARE) localMonthly().forEach(r => map.set(r.principal + '|' + r.startDate, Object.assign({ source: 'local' }, r)));
     return Array.from(map.values()).sort((a, b) => (b.startDate || '').localeCompare(a.startDate || ''));
   }
   function monthlyFor(p) { return allMonthly().filter(r => r.principal === p); }
   function monthlyAvg(p) { return avg(monthlyFor(p).map(r => r.score)); }
   function effectiveMonthly(r) {
+    if (SHARE) return r;
     const ov = localMonthly().find(x => x.principal === r.principal && x.startDate === r.startDate);
     return ov || r;
   }
