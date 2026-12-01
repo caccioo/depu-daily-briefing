@@ -38,6 +38,20 @@
         monthlyCards: LOCAL_DB.monthlyCards
       }));
     } catch (e) {}
+    // 通过本地服务器打开时，写回 data/records.json；file:// 下仍只存浏览器
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+      try {
+        fetch('/api/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            meetings: LOCAL_DB.meetings,
+            principalEvals: LOCAL_DB.principalEvals,
+            monthlyCards: LOCAL_DB.monthlyCards
+          })
+        }).catch(function () {});
+      } catch (e) {}
+    }
   }
   function eff(m) { return m.manualOverride || m; }
   function toMeetingRow(m) {
