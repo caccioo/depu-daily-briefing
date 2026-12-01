@@ -67,6 +67,7 @@
     try { history.replaceState(null, '', location.pathname + '#home'); } catch (e) {}
     hideGate();
     if (typeof window.__startBoard === 'function') {
+      window.BOARD_DATA = data;
       window.__startBoard(data);
     } else {
       showGate('看板加载失败，请刷新重试。');

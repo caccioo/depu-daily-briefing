@@ -5,11 +5,328 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>轮值校长履职看板</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="board.css">
-<link rel="stylesheet" href="local.css">
+<style>
+  :root{
+    --dep-green:#004844;
+    --dep-green-soft:#0a5d57;
+    --dep-lime:#C8F04B;
+    --dep-lime-soft:#e4f7b8;
+    --bg:#f4f7f4;
+    --card:#ffffff;
+    --line:#e1e7e3;
+    --ink:#1d2b27;
+    --ink-soft:#5d6b65;
+    --good:#1f9d55;
+    --mid:#e0a200;
+    --warn:#d9534f;
+    --shadow:0 2px 10px rgba(0,72,68,.08);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Noto Sans SC',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;}
+  header.topbar{background:linear-gradient(110deg,var(--dep-green) 0%,var(--dep-green-soft) 100%);color:#fff;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:4px solid var(--dep-lime);}
+  .topbar h1{font-size:26px;font-weight:900;margin:0;letter-spacing:1px;}
+  .topbar .brand{display:flex;align-items:center;gap:14px;}
+  .topbar .badge{width:48px;height:48px;border-radius:50%;background:var(--dep-lime);color:var(--dep-green);font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;line-height:1;text-align:center;box-shadow:0 2px 10px rgba(0,72,68,.25);letter-spacing:1px;}
+  .topbar .admin-zone{display:flex;align-items:center;gap:10px;}
+  .topbar .admin-tag{background:rgba(255,255,255,.16);color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;display:none;}
+  .topbar .admin-tag.show{display:inline-block;}
+  .btn-admin{background:var(--dep-lime);color:var(--dep-green);font-weight:700;font-size:12px;padding:6px 14px;border-radius:20px;border:none;cursor:pointer;}
+  .btn-admin:hover{filter:brightness(1.05);}
+  .btn-admin-out{background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:12px;padding:6px 14px;border-radius:20px;border:none;cursor:pointer;display:none;}
+  .btn-admin-out.show{display:inline-block;}
+  .btn-admin-out:hover{background:rgba(255,255,255,.3);}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 20px 40px;}
+  .hidden{display:none!important;}
+
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:9px;font-size:13px;font-weight:700;padding:9px 16px;transition:.15s;}
+  .btn-primary{background:var(--dep-green);color:#fff;}
+  .btn-primary:hover{background:var(--dep-green-soft);}
+  .btn-lime{background:var(--dep-lime);color:var(--dep-green);}
+  .btn-lime:hover{filter:brightness(1.05);}
+  .btn-ghost{background:#eef2ef;color:var(--ink-soft);}
+  .btn-ghost:hover{background:#e3e9e4;}
+  .btn-sm{padding:5px 11px;font-size:12px;}
+  .btn-danger{background:#fdecea;color:var(--warn);}
+  .btn-danger:hover{background:#fbd9d6;}
+
+  label.fld{display:block;font-size:12.5px;color:var(--ink-soft);font-weight:500;margin-bottom:4px;}
+  input[type=text],input[type=month],input[type=date],textarea,select{width:100%;font-family:inherit;font-size:13.5px;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;transition:border-color .15s,box-shadow .15s;}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--dep-green);box-shadow:0 0 0 3px var(--dep-lime-soft);}
+  input[type=date]{min-height:36px;}
+  textarea{resize:vertical;min-height:54px;}
+  .grid{display:grid;gap:14px;}
+  .g2{grid-template-columns:repeat(2,1fr);}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .g4{grid-template-columns:repeat(4,1fr);}
+  @media(max-width:760px){.g2,.g3,.g4{grid-template-columns:1fr;}}
+
+  .home-hint{font-size:12.5px;color:var(--ink-soft);background:#f3f7f3;border-left:3px solid var(--dep-lime);padding:9px 13px;border-radius:0 8px 8px 0;margin-bottom:18px;}
+
+  .boards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  @media(max-width:860px){.boards{grid-template-columns:1fr;}}
+  .board{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px 22px 20px;cursor:pointer;position:relative;overflow:hidden;transition:.18s;display:flex;flex-direction:column;min-height:260px;}
+  .board:hover{transform:translateY(-4px);box-shadow:0 10px 26px rgba(0,72,68,.16);border-color:var(--dep-green);}
+  .board::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(var(--dep-green),var(--dep-green-soft));}
+  .board-num{width:34px;height:34px;border-radius:50%;background:var(--dep-lime);color:var(--dep-green);font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .board-title{font-size:18px;font-weight:900;color:var(--dep-green);margin:14px 0 8px;}
+  .board-desc{font-size:13.5px;color:var(--ink-soft);flex:1;line-height:1.7;}
+  .board-status{font-size:13px;color:var(--dep-green);background:#f3f7f3;border-radius:10px;padding:10px 12px;margin:14px 0 12px;font-weight:700;}
+  .board-status .em{color:var(--dep-green-soft);font-weight:900;}
+  .board-go{font-size:14px;font-weight:800;color:var(--dep-green);display:flex;align-items:center;gap:6px;}
+  .board-go span{transition:.18s;}
+  .board:hover .board-go span{transform:translateX(4px);}
+  .home-title-area{text-align:center;margin:10px 0 22px;}
+  .home-title-area h2{margin:0;font-size:20px;font-weight:900;color:var(--dep-green);letter-spacing:.5px;}
+  .home-title-area p{margin:6px 0 0;font-size:13px;color:var(--ink-soft);}
+
+  .module{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;}
+  .module-head{display:flex;align-items:center;gap:10px;padding:14px 20px;background:linear-gradient(90deg,var(--dep-green) 0%,var(--dep-green-soft) 60%,#0c6a62 100%);color:#fff;}
+  .module-head .num{background:var(--dep-lime);color:var(--dep-green);font-weight:900;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none;}
+  .module-head h2{margin:0;font-size:16.5px;font-weight:700;}
+  .module-head .back{margin-left:auto;background:rgba(255,255,255,.15);color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;}
+  .module-head .back:hover{background:rgba(255,255,255,.28);}
+  .module-body{padding:18px 20px;}
+
+  .readonly-banner{display:none;align-items:center;gap:8px;background:#fff7e6;border:1px solid #ffe1a6;color:#8a5a00;font-size:12.5px;font-weight:600;padding:9px 13px;border-radius:10px;margin-bottom:14px;}
+  .readonly-banner.show{display:flex;}
+
+  .score-pick{display:flex;gap:6px;}
+  .score-pick button{flex:1;padding:9px 0;background:#f0f3f1;border:1px solid var(--line);color:var(--ink-soft);border-radius:8px;font-weight:900;font-size:15px;}
+  .score-pick button.on{background:var(--dep-green);color:#fff;border-color:var(--dep-green);}
+  .score-pick.lime button.on{background:var(--dep-lime);color:var(--dep-green);border-color:var(--dep-lime);}
+
+  .result-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media(max-width:760px){.result-row{grid-template-columns:1fr;}}
+  .result-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfdfb;display:flex;flex-direction:column;gap:8px;}
+  .result-card.total{background:linear-gradient(135deg,#003d39,#0a5d57);color:#fff;border:none;}
+  .result-card .rc-name{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;}
+  .result-card.total .rc-name{color:var(--dep-lime);}
+  .result-card .rc-weight{font-size:11.5px;opacity:.7;font-weight:500;}
+  .rc-score{display:flex;align-items:baseline;gap:8px;}
+  .rc-score .big{font-size:34px;font-weight:900;line-height:1;}
+  .rc-score .editable-note{font-size:11px;color:var(--ink-soft);}
+  .result-card.total .rc-score .big{color:var(--dep-lime);}
+  .band{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px;}
+  .band-exc{background:var(--dep-lime);color:var(--dep-green);}
+  .band-good{background:#cdeede;color:var(--good);}
+  .band-ok{background:#fbeec2;color:var(--mid);}
+  .band-low{background:#fbd9d6;color:var(--warn);}
+  .result-card .src{font-size:11.5px;color:var(--ink-soft);}
+  .result-card.total .src{color:#cfe6e2;}
+  .rc-input{display:flex;align-items:center;gap:8px;}
+  .rc-input input{width:64px;text-align:center;font-weight:700;}
+  .auto-tag{font-size:10.5px;background:var(--dep-lime-soft);color:var(--dep-green);padding:2px 7px;border-radius:10px;font-weight:700;}
+  .manual-tag{font-size:10.5px;background:#fbeec2;color:var(--mid);padding:2px 7px;border-radius:10px;font-weight:700;}
+  .rc-mini{font-size:11.5px;color:var(--ink-soft);}
+
+  .summary-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px;}
+  .summary-row.single{grid-template-columns:1fr;}
+  @media(max-width:760px){.summary-row{grid-template-columns:1fr;}}
+  .sum-box{border:1px dashed var(--line);border-radius:10px;padding:12px;background:#fff;}
+  .sum-box .st{font-weight:700;font-size:13px;color:var(--dep-green);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+  .sum-box .dot{width:9px;height:9px;border-radius:50%;background:var(--dep-lime);}
+
+  .matters-list{display:flex;flex-direction:column;gap:10px;}
+  .matter-item{border:1px dashed var(--line);border-radius:10px;padding:12px;background:#fff;position:relative;}
+  .matter-item .mi-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .matter-item .mi-title{font-weight:700;font-size:13px;color:var(--dep-green);}
+  .matter-item .mi-grid{display:grid;grid-template-columns:150px 1fr;gap:10px;margin-bottom:10px;}
+  @media(max-width:760px){.matter-item .mi-grid{grid-template-columns:1fr;}}
+  .matter-item .mi-full{grid-column:1 / -1;}
+  .matter-item label.fld{margin-bottom:4px;font-size:12px;}
+  .matter-item input,.matter-item textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-family:inherit;font-size:13px;}
+  .matter-item textarea{min-height:56px;resize:vertical;}
+  .matter-item .btn-remove{font-size:12px;color:#c33;background:transparent;border:0;cursor:pointer;padding:2px 6px;}
+  .matter-item .btn-remove:hover{text-decoration:underline;}
+
+  .matters-detail{display:flex;flex-direction:column;gap:12px;}
+  .matter-detail-item{border-left:3px solid var(--dep-lime);padding-left:10px;}
+  .matter-detail-item .mdi-title{font-weight:700;font-size:13px;color:var(--dep-green);margin-bottom:6px;}
+  .matter-detail-item .mi-line{font-size:12.5px;line-height:1.5;margin-bottom:4px;}
+  .matter-detail-item .mi-line b{color:var(--ink-soft);font-weight:700;margin-right:4px;}
+
+  .section-title{font-weight:700;font-size:13.5px;color:var(--dep-green);margin:0 0 10px;display:flex;align-items:center;gap:8px;}
+  .hint{font-size:12px;color:var(--ink-soft);background:#f3f7f3;border-left:3px solid var(--dep-lime);padding:8px 12px;border-radius:0 8px 8px 0;margin-bottom:14px;}
+
+  table.rec{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px;}
+  table.rec th{background:#eef4ee;color:var(--dep-green);font-weight:700;text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);}
+  table.rec td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  table.rec tr:hover td{background:#fafcfa;}
+  .pill{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;border-radius:7px;font-weight:900;font-size:13px;color:#fff;}
+  .p5{background:var(--good);}.p4{background:#5cb85c;}.p3{background:var(--mid);}.p2{background:#e8893b;}.p1{background:var(--warn);}
+  .empty{text-align:center;color:var(--ink-soft);padding:22px;font-size:13px;}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px;}
+  .toolbar .spacer{flex:1;}
+  .saved-flag{font-size:12px;color:var(--good);font-weight:700;opacity:0;transition:.3s;}
+  .saved-flag.show{opacity:1;}
+
+  .scope-disp{font-size:13px;color:var(--ink);background:#f3f7f3;border-radius:8px;padding:9px 13px;margin-bottom:16px;font-weight:600;}
+  .scope-disp b{color:var(--dep-green);}
+
+  .mt-total-row{display:flex;align-items:center;gap:10px;background:#f3f7f3;border-radius:10px;padding:12px 14px;margin-top:8px;}
+  .mt-total-row .label{font-size:13px;font-weight:700;color:var(--dep-green);}
+  .mt-total-row .score{font-size:28px;font-weight:900;color:var(--dep-green);}
+
+  .std-tabs{display:flex;gap:8px;margin-bottom:14px;}
+  .std-tabs button{flex:1;padding:10px;background:#eef2ef;color:var(--ink-soft);border-radius:10px;font-size:13px;}
+  .std-tabs button.on{background:var(--dep-green);color:#fff;}
+  .rubric-section{margin-bottom:22px;}
+  .rubric-title{font-size:15px;font-weight:900;color:var(--dep-green);margin:18px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--dep-lime);}
+  .rubric-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+  @media(max-width:860px){.rubric-grid{grid-template-columns:1fr;}}
+  .rubric-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;}
+  .rubric-card .level{font-size:20px;font-weight:900;color:var(--dep-green);margin-bottom:8px;}
+  .rubric-card .desc{font-size:12.5px;color:var(--ink-soft);line-height:1.65;}
+  .rubric-header{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 8px;}
+  .rubric-header .rh{text-align:center;font-size:11.5px;font-weight:700;color:var(--dep-green);background:#f9fbf9;padding:6px 4px;border-radius:6px;line-height:1.4;}
+  @media(max-width:860px){.rubric-header{grid-template-columns:1fr;}.rubric-header .rh{text-align:left;padding-left:10px;}}
+
+  .dim-table{width:100%;overflow-x:auto;margin:10px 0 18px;}
+  .dim-table table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;}
+  .dim-table th,.dim-table td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;}
+  .dim-table th{background:var(--dep-green);color:#fff;font-weight:700;}
+  .dim-table td:first-child{font-weight:900;color:var(--dep-green);white-space:nowrap;}
+  .dim-table tr:nth-child(even){background:#f9fbf9;}
+
+  .score-table{width:100%;overflow-x:auto;margin:10px 0 18px;}
+  .score-table table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;}
+  .score-table th,.score-table td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;}
+  .score-table th{background:var(--dep-green);color:#fff;font-weight:700;}
+  .score-table td:first-child,.score-table td:nth-child(2){font-weight:900;color:var(--dep-green);white-space:nowrap;}
+  .score-table tr:nth-child(even){background:#f9fbf9;}
+
+  .ai-box{background:#f3f7f3;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;}
+  .ai-title{font-size:13px;font-weight:700;color:var(--dep-green);margin-bottom:8px;}
+  .suggest-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:8px;}
+  .suggest-row > div{display:flex;align-items:center;gap:8px;}
+  .suggest-label{font-size:12.5px;color:var(--ink-soft);font-weight:500;}
+  .ai-note{font-size:11.5px;color:var(--ink-soft);margin-bottom:10px;}
+  .ai-box .pill{color:var(--ink);background:var(--dep-lime);font-size:14px;min-width:32px;height:32px;border-radius:8px;}
+
+  .principal-dashboard{margin-top:28px;}
+  .pd-title{font-size:17px;font-weight:900;color:var(--dep-green);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .pd-title::before{content:"";width:6px;height:20px;background:var(--dep-lime);border-radius:3px;}
+  .pd-grid{display:flex;flex-direction:column;gap:16px;}
+  .pd-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;}
+  .pd-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(var(--dep-green),var(--dep-green-soft));}
+  .pd-left{flex:1 1 0;display:flex;flex-direction:column;gap:6px;min-width:220px;}
+  .pd-head{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;gap:6px;}
+  .pd-name{font-size:16px;font-weight:900;color:var(--dep-green);cursor:pointer;display:inline-block;transition:.15s;}
+  .pd-name:hover{text-decoration:underline;}
+  .pd-scores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+  .pd-item{text-align:center;background:#f3f7f3;border-radius:8px;padding:8px;}
+  .pd-item .num{font-size:18px;font-weight:900;color:var(--dep-green);}
+  .pd-item .lbl{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+  .pd-total{display:flex;align-items:baseline;gap:8px;}
+  .pd-total .big{font-size:28px;font-weight:900;color:var(--dep-green);}
+  .pd-empty{text-align:center;color:var(--ink-soft);padding:30px;font-size:13px;background:#fff;border:1px dashed var(--line);border-radius:12px;}
+  .pd-dates{flex:1 1 0;min-width:220px;display:flex;flex-direction:column;margin-top:0;}
+  .pd-dates .dt-title{font-size:12px;font-weight:700;color:var(--dep-green);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+  .pd-dates .dt-title::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--dep-lime);}
+  .pd-dates .pd-analysis{flex:0 0 auto;margin-top:8px;}
+  .pd-date-list{display:grid;grid-template-columns:repeat(3,minmax(76px,1fr));gap:10px;align-content:start;}
+  .pd-date-chip{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 6px;font-size:11px;font-weight:600;color:var(--dep-green);cursor:pointer;transition:.15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:58px;}
+  .pd-date-chip:hover{background:var(--dep-lime);border-color:var(--dep-lime);color:var(--dep-green);}
+  .pd-score-mini{font-style:normal;font-weight:900;font-size:18px;background:transparent;color:var(--dep-green);border-radius:0;padding:0;line-height:1;}
+  .pd-date-chip:hover .pd-score-mini{color:var(--dep-green);}
+  .pd-date-row{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 6px;font-size:11px;font-weight:600;color:var(--dep-green);cursor:pointer;transition:.15s;text-align:center;min-height:64px;}
+  .pd-date-row:hover{background:var(--dep-lime);border-color:var(--dep-lime);color:var(--dep-green);}
+  .pd-date-row .pd-score-mini{font-size:18px;}
+  .pd-block{background:#f3f7f3;border-radius:10px;padding:10px 12px;cursor:pointer;transition:.15s;flex:0 0 auto;min-width:auto;display:flex;flex-direction:column;justify-content:center;}
+  .pd-block:hover{background:#e8f0e9;transform:translateY(-2px);}
+  .pd-block .b-name{font-size:12px;font-weight:700;color:var(--dep-green);margin-bottom:6px;}
+  .pd-block .b-score{font-size:22px;font-weight:900;color:var(--dep-green);}
+  .pd-block .b-score.na{font-size:16px;color:var(--ink-soft);font-weight:700;}
+  .pd-block .b-unit{font-size:12px;color:var(--ink-soft);margin-left:4px;}
+  .pd-section{display:grid;grid-template-columns:1fr;gap:8px;}
+  @media(max-width:760px){
+    .pd-card{gap:12px;}
+    .pd-left{min-width:100%;max-width:none;}
+    .pd-block{min-width:auto;}
+    .pd-radar{min-width:100%;}
+    .pd-dates{min-width:100%;}
+    .pd-date-list{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));}
+  }
+  .pd-latest{background:linear-gradient(135deg,#003d39,#0a5d57);color:#fff;border-radius:12px;padding:14px 16px;margin:12px 0 14px;}
+  .pd-latest .l-title{font-size:12px;font-weight:700;color:var(--dep-lime);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
+  .pd-latest .l-date{font-size:12px;color:#cfe6e2;font-weight:500;}
+  .pd-latest .l-row{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;}
+  .pd-latest .l-score{font-size:34px;font-weight:900;color:var(--dep-lime);line-height:1;}
+  .pd-latest .l-unit{font-size:13px;color:#cfe6e2;}
+  .pd-latest .l-dims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .pd-latest .l-dim{text-align:center;background:rgba(255,255,255,.12);border-radius:8px;padding:8px;}
+  .pd-latest .l-dim .n{font-size:18px;font-weight:900;color:#fff;}
+  .pd-latest .l-dim .t{font-size:11px;color:#cfe6e2;margin-top:2px;}
+  .ai-summary{background:#e4f7b8;border-left:3px solid var(--dep-lime);border-radius:0 8px 8px 0;padding:10px 12px;margin-top:10px;font-size:12.5px;color:var(--dep-green-soft);line-height:1.6;}
+  .ai-summary .ai-tag{font-weight:700;color:var(--dep-green);margin-right:4px;}
+  .pd-date-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f3f7f3;border-radius:8px;padding:8px 12px;margin-bottom:6px;cursor:pointer;transition:.15s;}
+  .pd-date-row:hover{background:var(--dep-lime);}
+
+  .detail-card{background:#fff;border-radius:16px;width:100%;max-width:560px;padding:0;box-shadow:0 20px 50px rgba(0,0,0,.25);max-height:88vh;overflow:auto;}
+  .detail-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:linear-gradient(90deg,var(--dep-green),var(--dep-green-soft));color:#fff;}
+  .detail-head h3{margin:0;font-size:16px;}
+  .detail-head .back{background:rgba(255,255,255,.15);color:#fff;padding:6px 12px;border-radius:8px;font-size:12px;}
+  .detail-head .back:hover{background:rgba(255,255,255,.28);}
+  .detail-body{padding:20px;}
+  .detail-row{margin-bottom:14px;}
+  .detail-row .lbl{font-size:12px;color:var(--ink-soft);font-weight:500;margin-bottom:3px;}
+  .detail-row .val{font-size:14px;color:var(--ink);font-weight:700;}
+  .detail-row .val.pill-view{display:inline-flex;min-width:32px;height:32px;border-radius:8px;align-items:center;justify-content:center;color:#fff;font-weight:900;}
+  .detail-scores{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0;}
+  .detail-score-box{text-align:center;background:#f3f7f3;border-radius:10px;padding:12px;}
+  .detail-score-box .num{font-size:22px;font-weight:900;color:var(--dep-green);}
+  .detail-score-box .lbl{font-size:11px;color:var(--ink-soft);margin-top:4px;}
+  .detail-block{background:#f9fbf9;border-radius:10px;padding:12px;margin-top:10px;}
+  .detail-block .lbl{font-size:12px;font-weight:700;color:var(--dep-green);margin-bottom:6px;}
+  .detail-block .val{font-size:13px;color:var(--ink);line-height:1.6;white-space:pre-wrap;}
+  .detail-empty{color:var(--ink-soft);font-size:12.5px;padding:10px 0;}
+  .detail-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);}
+
+  .pd-radar{margin:0;background:#f9fbf9;border-radius:12px;padding:10px;flex:1 1 0;min-width:220px;display:flex;flex-direction:column;}
+  .pd-radar-title{font-size:12px;font-weight:700;color:var(--dep-green);margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+  .pd-radar-title::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--dep-lime);}
+  .pd-radar-wrap{flex:0 0 auto;display:flex;align-items:flex-start;justify-content:center;cursor:pointer;border-radius:10px;transition:.15s;position:relative;}
+  .pd-radar-wrap:hover{background:#eef4ee;}
+  .pd-radar-wrap:hover::after{content:"🔍 点击放大";position:absolute;right:6px;bottom:4px;font-size:11px;color:#7d9488;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:8px;}
+  .pd-radar-svg{flex:0 0 auto;width:100%;max-width:250px;height:auto;}
+  .pd-radar-info{flex:1;min-width:160px;font-size:12.5px;color:var(--ink-soft);line-height:1.75;}
+  .pd-analysis{background:#f9fbf9;border-radius:12px;padding:8px 10px;flex:1 1 auto;min-width:180px;display:flex;align-items:center;font-size:11.5px;color:var(--ink-soft);line-height:1.45;}
+
+  .act-btns{display:flex;gap:6px;}
+  .act-btns button{padding:4px 9px;font-size:11px;border-radius:6px;}
+  .act-edit{background:#eef2ef;color:var(--ink-soft);}
+  .act-edit:hover{background:#e3e9e4;}
+  .act-del{background:#fdecea;color:var(--warn);}
+  .act-del:hover{background:#fbd9d6;}
+
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--dep-green);color:#fff;padding:11px 20px;border-radius:30px;font-weight:700;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:.3s;z-index:99;max-width:80vw;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* 登录弹窗 */
+  .mask{position:fixed;inset:0;background:rgba(10,40,37,.45);z-index:120;display:none;align-items:center;justify-content:center;padding:20px;}
+  .mask.show{display:flex;}
+  .radar-zoom-card{background:#fff;border-radius:16px;width:100%;max-width:600px;padding:0;box-shadow:0 20px 50px rgba(0,0,0,.25);}
+  .radar-zoom-body{display:flex;align-items:center;justify-content:center;padding:18px;}
+  .radar-zoom-body svg{width:100%;max-width:520px;height:auto;}
+  .login-card{background:#fff;border-radius:16px;width:100%;max-width:380px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.25);}
+  .login-card h3{margin:0 0 4px;color:var(--dep-green);font-size:18px;}
+  .login-card .sub{font-size:12px;color:var(--ink-soft);margin-bottom:16px;}
+  .login-tabs{display:flex;gap:8px;margin-bottom:14px;}
+  .login-tabs button{flex:1;padding:9px;background:#eef2ef;color:var(--ink-soft);border-radius:9px;font-size:13px;}
+  .login-tabs button.on{background:var(--dep-green);color:#fff;}
+  .login-card input{margin-bottom:10px;}
+  .login-card .row{display:flex;gap:8px;}
+  .login-card .row button{flex:none;}
+  .login-err{font-size:12px;color:var(--warn);min-height:16px;margin-top:4px;}
+  .link-btn{background:none;border:none;color:var(--dep-green);font-size:12px;cursor:pointer;padding:0;font-weight:600;text-decoration:underline;}
+</style>
 <link rel="stylesheet" href="share.css">
 </head>
 <body>
@@ -20,15 +337,15 @@
     <h1>轮值校长履职看板</h1>
   </div>
   <div class="admin-zone">
-    <span class="admin-tag show">自动评分 · 本地版</span>
-    <button class="btn-admin" onclick="openNote()">数据说明</button>
+    <span class="admin-tag" id="admin_tag">管理员</span>
+    <button class="btn-admin-out" id="admin_out" onclick="adminLogout()">退出</button>
+    <button class="btn-admin" id="admin_in" onclick="openLogin()">管理员入口</button>
   </div>
 </header>
 
-<div class="share-banner">分享查阅版 · 数据由工作助手每周校办会后更新</div>
 <div class="wrap">
 
-  <!-- 首页 -->
+  <!-- ============ 首页：两大板块 ============ -->
   <div id="view-home">
     <div class="home-title-area">
       <h2>两大模块 · 全景掌握</h2>
@@ -39,21 +356,21 @@
       <div class="board" onclick="showView('meeting')">
         <div class="board-num">1</div>
         <div class="board-title">校办会会议管理</div>
-        <div class="board-desc">每周一校办会结束后自动评分：从会议引导、管理洞察、建议推动三个维度打分，保留打断、提问、推进、观点等证据。</div>
+        <div class="board-desc">记录每次校办会中轮值校长的管理表现，从会议引导、管理洞察、建议推动三个维度评分，留存会议观点，形成过程性数据。</div>
         <div class="board-status" id="home_meeting_status">—</div>
         <div class="board-go">进入记录 <span>→</span></div>
       </div>
       <div class="board" onclick="showView('monthly')">
         <div class="board-num">2</div>
         <div class="board-title">月度轮值管理</div>
-        <div class="board-desc">对轮值校长整月履职情况人工评分：决策判断、协调闭环、风险意识三个维度，汇总当月综合表现与成长建议。</div>
+        <div class="board-desc">对轮值校长的整体履职情况进行系统记录，从决策判断、协调推动、风险形象三个维度打分，汇总当月综合表现与成长建议。</div>
         <div class="board-status" id="home_monthly_status">—</div>
         <div class="board-go">进入记录 <span>→</span></div>
       </div>
       <div class="board" onclick="showView('standards')">
         <div class="board-num"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="2"/><line x1="8" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="2"/><line x1="8" y1="18" x2="12" y2="18" stroke="currentColor" stroke-width="2"/></svg></div>
         <div class="board-title">分值说明</div>
-        <div class="board-desc">自动评分标准与月度人工评分口径，统一 1–5 分的判定条件与证据要求，保障记录一致性。</div>
+        <div class="board-desc">明确校办会会议管理与月度轮值管理的评分标准，统一 1–5 分的打分口径与等级描述，保障记录一致性。</div>
         <div class="board-status">评分标准</div>
         <div class="board-go">查看标准 <span>→</span></div>
       </div>
@@ -62,85 +379,231 @@
     <div class="principal-dashboard" id="principal_dashboard"></div>
   </div>
 
-  <!-- 校办会会议管理 -->
+  <!-- ============ 视图：校办会会议管理 ============ -->
   <div id="view-meeting" class="module hidden">
     <div class="module-head">
       <span class="num">1</span><h2>校办会会议管理</h2>
       <button class="back" onclick="showView('home')">返回</button>
     </div>
     <div class="module-body">
-      <div class="readonly-banner show">会议分由系统按听记自动生成，每条分数附证据。点击任意一行查看详情；如现场有摘要遗漏的介入，可在详情页人工覆盖。</div>
-
-      <div class="stat-row">
-        <div class="stat-card"><div class="v" id="stat_count">—</div><div class="k">已记录会议</div></div>
-        <div class="stat-card"><div class="v" id="stat_auto">—</div><div class="k">自动评分</div></div>
-        <div class="stat-card"><div class="v" id="stat_review">—</div><div class="k">待人工复核</div></div>
-        <div class="stat-card"><div class="v" id="stat_avg">—</div><div class="k">会议平均分</div></div>
-      </div>
-
-      <div class="grid g2" style="margin-bottom:14px;">
+      <div id="meeting_readonly" class="readonly-banner">查阅模式：数据由工作助手更新，仅可查阅。</div>
+      <div class="hint">整体聚焦 <b>会议引导力</b>、<b>管理洞察力</b>、<b>建议与推动力</b> 三大维度，按分值标准计分。系统将自动计算 <b>会议表现综合分值</b>。</div>
+      <div class="grid g3">
         <div>
-          <label class="fld">按轮值校长筛选</label>
-          <select id="filter_principal" onchange="renderMeetingList()">
-            <option value="">全部</option>
-          </select>
+          <label class="fld">轮值校长（用于筛选/查看）</label>
+          <input type="text" id="mt_principal" list="principalList">
         </div>
         <div>
-          <label class="fld">按评分来源筛选</label>
-          <select id="filter_source" onchange="renderMeetingList()">
-            <option value="">全部</option>
-            <option value="auto">自动评分</option>
-            <option value="manual">历史人工 / 人工覆盖</option>
-            <option value="review">仅待复核</option>
-          </select>
+          <label class="fld">会议日期</label>
+          <input type="date" id="mt_date" data-admin-input>
+        </div>
+        <div>
+          <label class="fld">填报人</label>
+          <input type="text" id="mt_evaluator" data-admin-input>
         </div>
       </div>
 
-      <div class="table-wrap">
-        <table class="meeting-table">
-          <thead><tr><th>日期</th><th>轮值校长</th><th>引导力</th><th>洞察力</th><th>推动力</th><th>综合</th><th>评分来源</th></tr></thead>
-          <tbody id="meeting_tbody"></tbody>
-        </table>
+      <div class="section-title" style="margin-top:18px;">会议表现维度（各 1–5，自动合成会议表现综合分值）</div>
+      <div class="grid g3">
+        <div>
+          <label class="fld">会议引导力</label>
+          <div class="score-pick lime" id="mt_d_guide" data-dim="guide"></div>
+          <div class="rc-mini" id="mt_d_guide_desc">是否聚焦议题、抓住关键问题、推动形成明确结论或待办事项</div>
+        </div>
+        <div>
+          <label class="fld">管理洞察力</label>
+          <div class="score-pick lime" id="mt_d_insight" data-dim="insight"></div>
+          <div class="rc-mini" id="mt_d_insight_desc">是否识别问题本质、分析原因与影响、兼顾全校整体利益</div>
+        </div>
+        <div>
+          <label class="fld">建议与推动力</label>
+          <div class="score-pick lime" id="mt_d_push" data-dim="push"></div>
+          <div class="rc-mini" id="mt_d_push_desc">建议是否具体可行、责任与路径是否清晰、是否推动后续落实</div>
+        </div>
       </div>
 
-      <div class="hint" style="margin-top:16px;">评分口径见「分值说明 → 自动评分标准」。自动分只认会议记录中可归因于轮值校长的行为；未被记录的不计分，可在详情页覆盖并写理由。</div>
+      <div class="mt-total-row">
+        <span class="label">会议表现综合分值</span>
+        <span class="score" id="mt_total">—</span>
+      </div>
+
+      <div class="section-title" style="margin-top:18px;">轮值校长观点</div>
+      <div class="hint">记录轮值校长在本次校办会上的主要观点、判断或建议，作为过程性资料留存；可点击「AI 参考得分」基于文本对管理洞察力、建议与推动力给出参考分。</div>
+      <div>
+        <textarea id="mt_viewpoint" rows="4" placeholder="记录本次会议上轮值校长的观点内容……" data-admin-input></textarea>
+      </div>
+      <div class="ai-box" id="ai_suggest_box" style="display:none;">
+        <div class="ai-title">AI 观点评价</div>
+        <div class="suggest-row">
+          <div><span class="suggest-label">管理分析与判断</span><span class="pill" id="ai_analyze">—</span></div>
+          <div><span class="suggest-label">建议质量与可执行性</span><span class="pill" id="ai_exec">—</span></div>
+          <div><span class="suggest-label">管理价值与贡献潜力</span><span class="pill" id="ai_value">—</span></div>
+        </div>
+        <div class="suggest-row" style="margin-top:8px;">
+          <div><span class="suggest-label">综合评分</span><span class="pill" id="ai_overall">—</span></div>
+          <div><span class="suggest-label">整体等级</span><span class="pill" id="ai_level">—</span></div>
+        </div>
+        <div id="ai_oneline" style="font-size:12.5px;color:var(--dep-green);line-height:1.6;margin-top:10px;font-weight:600;"></div>
+        <div id="ai_improve" style="font-size:12.5px;color:var(--dep-green-soft);line-height:1.6;margin-top:6px;"></div>
+        <div id="ai_question" style="font-size:12.5px;color:var(--dep-green-soft);line-height:1.6;margin-top:6px;"></div>
+        <div id="ai_reason" style="font-size:12.5px;color:var(--dep-green-soft);line-height:1.6;margin-top:6px;"></div>
+        <div class="ai-note">以上为 AI 阅读观点全文、依据「管理分析与判断 / 建议质量与可执行性 / 管理价值与贡献潜力」三维标准给出的参考评分与评价，供人工打分时对照，不自动填入。点击「应用参考得分」将把前两个维度（管理洞察力、建议与推动力）回填至评分卡。</div>
+        <button class="btn-ghost btn-sm admin-only" onclick="applyAiScores()">应用参考得分</button>
+      </div>
+      <div class="toolbar admin-only" style="margin-top:10px;">
+        <button class="btn-ghost btn-sm" onclick="suggestAiScores()">AI 观点评价</button>
+        <span class="spacer"></span>
+      </div>
+
+      <div style="margin-top:14px;">
+        <label class="fld">总结</label>
+        <input type="text" id="mt_comment" placeholder="概括本次会议管理情况……" data-admin-input>
+      </div>
+
+      <div class="toolbar admin-only">
+        <span class="spacer"></span>
+        <button class="btn-ghost btn-sm" onclick="clearMeetingForm()">清空</button>
+        <button class="btn-lime" onclick="addMeeting()">＋ 保存本条记录</button>
+      </div>
+
+      <div class="hint" style="margin-top:18px;">填报的会议记录将汇总到首页「轮值校长个人得分看板」中，点击日期可查看每次会议的详细情况。</div>
     </div>
   </div>
 
-  <!-- 月度轮值管理 -->
+  <!-- ============ 视图：月度轮值管理 ============ -->
   <div id="view-monthly" class="module hidden">
     <div class="module-head">
       <span class="num">2</span><h2>月度轮值管理</h2>
       <button class="back" onclick="showView('home')">返回</button>
     </div>
     <div class="module-body">
-      <div class="readonly-banner show">月度管理涉及跨周决策、协调与风险处置，暂不做自动抓取评分，由陈琳人工评分；如需 AI 参考，把当月重要事项记录交给工作助手分析。</div>
+      <div id="monthly_readonly" class="readonly-banner">查阅模式：月度评分由陈琳人工评定，数据由工作助手更新。</div>
+      <div class="scope-disp">轮值校长：<b id="card_principal_disp">—</b> ｜ 轮值周期：<b id="card_cycle_disp">—</b></div>
 
-      <div class="grid g2" style="margin-bottom:14px;">
-        <div>
-          <label class="fld">按轮值校长筛选</label>
-          <select id="filter_monthly" onchange="renderMonthlyList()">
-            <option value="">全部</option>
-          </select>
-        </div>
-        <div style="display:flex;align-items:flex-end;gap:8px;">
-          <button class="btn-primary local-only" onclick="openMonthlyForm()">＋ 录入 / 更新月度评分</button>
-          <button class="btn-ghost local-only" onclick="exportLocal()">导出本地修改</button>
+      <!-- 轮值校长与周期：履职记录 / 重要事项记录 两个子视图共享 -->
+      <div id="monthly_scope" class="hidden">
+        <div class="grid g3">
+          <div>
+            <label class="fld">轮值校长</label>
+            <input type="text" id="pe_principal" list="principalList">
+          </div>
+          <div>
+            <label class="fld">轮值周期（起始）</label>
+            <input type="date" id="pe_start_date">
+          </div>
+          <div>
+            <label class="fld">至</label>
+            <input type="date" id="pe_end_date">
+          </div>
         </div>
       </div>
 
-      <div class="table-wrap">
-        <table class="meeting-table">
-          <thead><tr><th>轮值周期</th><th>轮值校长</th><th>决策与判断</th><th>协调与闭环</th><th>风险与责任意识</th><th>综合</th><th>来源</th></tr></thead>
-          <tbody id="monthly_tbody"></tbody>
-        </table>
+      <div id="monthly_split" class="boards">
+        <div class="board" onclick="showMonthlyMatters()">
+          <div class="board-num">1</div>
+          <div class="board-title">重要事项记录</div>
+          <div class="board-desc">逐条记录本轮值周期内的关键事件，每条包含日期、事项主题与事项描述，AI 可据此生成管理维度打分建议与一句话总结。</div>
+          <div class="board-go">进入记录 <span>→</span></div>
+        </div>
+        <div class="board" onclick="showMonthlyEval()">
+          <div class="board-num">2</div>
+          <div class="board-title">月度综合履职记录</div>
+          <div class="board-desc">对轮值校长本轮值周期的整体履职情况进行一次性记录，分别对决策与判断、协调与闭环、风险与责任意识打分，自动合成轮值管理履职综合得分。</div>
+          <div class="board-go">进入记录 <span>→</span></div>
+        </div>
       </div>
 
-      <div class="hint" style="margin-top:16px;">月度综合 =（决策与判断 + 协调与闭环 + 风险与责任意识）÷ 3。录入后保存在本机浏览器；点「导出本地修改」可把评分交给工作助手合并进正式数据。</div>
+      <div id="monthly_eval" class="hidden">
+        <div class="section-title">二、月度综合履职记录</div>
+        <div class="hint">对轮值校长本轮值周期的履职情况进行一次性记录，分别对 <b>决策与判断</b>、<b>协调与闭环</b>、<b>风险与责任意识</b> 打分，自动合成 <b>轮值管理履职综合得分</b>。</div>
+        <div class="grid g4">
+          <div>
+            <label class="fld">填报人</label>
+            <input type="text" id="pe_name" data-admin-input>
+          </div>
+        </div>
+
+        <div class="grid g3" style="margin-top:16px;">
+          <div>
+            <label class="fld">决策与判断</label>
+            <div class="score-pick" id="pe_d_judge" data-dim="judge"></div>
+            <div class="rc-mini" id="pe_d_judge_desc">能否判断问题轻重缓急，在职责范围内及时决策；遇到超出权限的事项，能否及时上报或寻求支持</div>
+          </div>
+          <div>
+            <label class="fld">协调与闭环</label>
+            <div class="score-pick" id="pe_d_coord" data-dim="coord"></div>
+            <div class="rc-mini" id="pe_d_coord_desc">能否明确责任、协调资源、跟进进度，推动事项形成结果；遇到阻碍时能否及时协调解决</div>
+          </div>
+          <div>
+            <label class="fld">风险与责任意识</label>
+            <div class="score-pick" id="pe_d_risk" data-dim="risk"></div>
+            <div class="rc-mini" id="pe_d_risk_desc">能否及时识别并报告安全、舆情、接待等风险，按职责妥善处理，避免问题扩大</div>
+          </div>
+        </div>
+
+        <div class="grid g3" style="margin-top:16px;align-items:end;">
+          <div>
+            <label class="fld">轮值管理履职综合得分（1–5）｜ 自动均值，可手动覆盖</label>
+            <div class="rc-input">
+              <span class="big" id="pe_total" style="font-size:26px;font-weight:900;color:var(--dep-green);">—</span>
+              <span style="font-size:12px;color:var(--ink-soft);">/ 5</span>
+              <input type="number" id="pe_score_manual" min="1" max="5" step="0.1" placeholder="自动" style="width:74px;margin-left:6px;" data-admin-input>
+              <button class="btn-ghost btn-sm admin-only" onclick="applyPeManual()">应用</button>
+            </div>
+          </div>
+          <div style="grid-column:span 2;">
+            <label class="fld">总结</label>
+            <input type="text" id="pe_comment" placeholder="对轮值管理履职的总体记录……" data-admin-input>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label class="fld">本月重点表现 / 改进点</label>
+          <textarea id="pe_focus" placeholder="决策判断、协调闭环、风险与责任意识方面的具体表现或改进建议……" data-admin-input></textarea>
+        </div>
+
+        <div class="toolbar admin-only" style="margin-top:16px;">
+          <button class="btn-ghost btn-sm" onclick="showMonthlySplit()">← 返回</button>
+          <span class="spacer"></span>
+          <button class="btn-ghost btn-sm" onclick="resetPeManual()">恢复自动均值</button>
+          <span class="spacer"></span>
+          <span class="saved-flag" id="monthly_saved_eval">✓ 已保存</span>
+          <button class="btn-lime" onclick="saveMonthly()">保存记录</button>
+        </div>
+      </div>
+
+      <div id="monthly_matters" class="hidden">
+        <div class="section-title" style="margin-top:22px;">一、重要事项记录</div>
+        <div class="hint">点击「+ 添加重要事项」记录本轮值周期内的关键事件，每条包含 <b>日期、事项主题与事项描述</b>（背景、过程、决策与结果一并写入描述即可），作为 AI 管理分值分析的输入依据。</div>
+        <div id="pe_matters_list" class="matters-list"></div>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn-ghost btn-sm admin-only" onclick="addMatterItem()">+ 添加重要事项</button>
+        </div>
+
+        <div class="ai-box" id="pe_ai_box" style="display:none;">
+          <div class="ai-title">AI 管理分值分析</div>
+          <div class="suggest-row">
+            <div><span class="suggest-label">决策与判断</span><span class="pill" id="pe_ai_judge">—</span></div>
+            <div><span class="suggest-label">协调与闭环</span><span class="pill" id="pe_ai_coord">—</span></div>
+            <div><span class="suggest-label">风险与责任意识</span><span class="pill" id="pe_ai_risk">—</span></div>
+          </div>
+          <div id="pe_ai_comment" style="font-size:12.5px;color:var(--dep-green-soft);line-height:1.6;margin-top:8px;"></div>
+          <div id="pe_ai_reason" style="font-size:12.5px;color:var(--dep-green-soft);line-height:1.6;margin-top:4px;"></div>
+          <div style="font-size:12.5px;color:var(--dep-green);line-height:1.6;margin-top:8px;font-weight:600;"><span style="color:var(--dep-green-soft);font-weight:400;">一句话总结：</span><span id="pe_ai_summary"></span></div>
+          <div class="ai-note">以上为 AI 阅读重要事项记录全文、对照「分值说明」中三个维度的评分标准给出的参考打分建议与总结，供人工评分时对照，不自动填入。</div>
+          <button class="btn-ghost btn-sm admin-only" onclick="applyPeAiScores()">应用参考得分</button>
+        </div>
+        <div class="toolbar admin-only" style="margin-top:10px;">
+          <button class="btn-ghost btn-sm" onclick="showMonthlySplit()">← 返回</button>
+          <button class="btn-ghost btn-sm" onclick="analyzePeByText()">AI 管理分值分析</button>
+          <span class="spacer"></span>
+          <span class="saved-flag" id="monthly_saved_matters">✓ 已保存</span>
+          <button class="btn-lime" onclick="saveMonthly(true)">保存并返回</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- 分值说明 -->
+  <!-- ============ 视图：分值说明 ============ -->
   <div id="view-standards" class="module hidden">
     <div class="module-head">
       <span class="num"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor;"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="2"/><line x1="8" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="2"/><line x1="8" y1="18" x2="12" y2="18" stroke="currentColor" stroke-width="2"/></svg></span><h2>分值说明</h2>
@@ -148,141 +611,169 @@
     </div>
     <div class="module-body">
       <div class="std-tabs">
-        <button id="tab_auto" class="on" onclick="showStd('auto')">自动评分标准（会议）</button>
-        <button id="tab_manual" onclick="showStd('manual')">人工评分标准（月度）</button>
+        <button id="tab_meet" class="on" onclick="showStd('meet')">校办会会议管理评分</button>
+        <button id="tab_month" onclick="showStd('month')">月度轮值管理评分</button>
       </div>
 
-      <div id="std-auto">
-        <div class="note-box">自动分只统计<b>会议记录中明确归因于轮值校长</b>的介入与观点。单设备收音、摘要未点名时，引导力可能偏低；可在详情页人工覆盖并写理由。完整版见项目内 <span>完整版见校内文档</span>。</div>
-
-        <div class="section-title">一、四个核心行为</div>
-        <table class="rubric-table">
-          <tr><th>行为</th><th>操作性定义</th><th>计分规则</th></tr>
-          <tr><td>打断</td><td>在他人发言中插入，并产生纠偏、追问、补充要求、时间控制、结论推进之一</td><td>计为有效介入 W；单纯插话、附和、闲聊不计</td></tr>
-          <tr><td>提问</td><td>指向事实、原因、依据、责任、时限、方案的问题</td><td>计入 Q；同一问题换说法只计 1 次</td></tr>
-          <tr><td>推进</td><td>把讨论转成明确结论、决定、责任人、时限、下一步</td><td>计入 C；主持人总结、轮值校长仅点头不计</td></tr>
-          <tr><td>轮值观点</td><td>轮值校长本人的判断、分析、建议</td><td>取摘要「核心发言提炼」或人工指定；转述、案例背景不计</td></tr>
-        </table>
-
-        <div class="section-title">二、会议引导力（G）</div>
-        <table class="rubric-table">
-          <tr><th>分</th><th>等级</th><th>自动判定条件</th></tr>
-          <tr><td>5</td><td>显著超出预期</td><td>W≥8 且 Q≥4 且 R≥2 且 C≥2</td></tr>
-          <tr><td>4</td><td>表现突出</td><td>W≥5 且 Q≥2 且 R≥1</td></tr>
-          <tr><td>3</td><td>符合基本要求</td><td>W≥3 且（Q≥1 或 C≥1）</td></tr>
-          <tr><td>2</td><td>部分达到要求</td><td>W=1–2；或 W=0 但观点≥120 字</td></tr>
-          <tr><td>1</td><td>未达到基本要求</td><td>W=0 且观点&lt;120 字</td></tr>
-        </table>
-
-        <div class="section-title">三、管理洞察力（I）</div>
-        <table class="rubric-table">
-          <tr><th>分</th><th>等级</th><th>自动判定条件</th></tr>
-          <tr><td>5</td><td>显著超出预期</td><td>因果链≥3 且事实依据≥2 且系统视角≥1 且判断句≥1</td></tr>
-          <tr><td>4</td><td>表现突出</td><td>因果链≥2 且事实依据≥1</td></tr>
-          <tr><td>3</td><td>符合基本要求</td><td>能识别问题，有原因或判断，但深度有限</td></tr>
-          <tr><td>2</td><td>部分达到要求</td><td>无因果链且无判断句；或观点&lt;80 字</td></tr>
-          <tr><td>1</td><td>未达到基本要求</td><td>观点&lt;30 字或无观点</td></tr>
-        </table>
-
-        <div class="section-title">四、建议与推动力（P）</div>
-        <table class="rubric-table">
-          <tr><th>分</th><th>等级</th><th>自动判定条件</th></tr>
-          <tr><td>5</td><td>显著超出预期</td><td>S≥3 且 L≥2 且具体性≥2 且有闭环表述</td></tr>
-          <tr><td>4</td><td>表现突出</td><td>S≥2 且 L≥1 且具体性≥1</td></tr>
-          <tr><td>3</td><td>符合基本要求</td><td>L≥1；或有具体性但未形成任务；或 S≥1 有基本思路</td></tr>
-          <tr><td>2</td><td>部分达到要求</td><td>S=0 但提出问题了；或建议笼统</td></tr>
-          <tr><td>1</td><td>未达到基本要求</td><td>无观点，或观点与议题无关</td></tr>
-        </table>
-
-        <div class="section-title">五、综合与等级</div>
-        <div class="note-box">
-          会议表现综合 =（G + I + P）÷ 3，保留 1 位小数。<br>
-          个人综合平均：有月度分时 = 0.6 × 会议均分 + 0.4 × 月度均分；无月度分时 = 会议均分。<br>
-          等级：≥4.5 优秀；3.5–4.4 良好；3.0–3.4 达标；2.0–2.9 待提升；&lt;2.0 未达到基本要求。
+      <div id="std-meet">
+        <div class="hint">会议表现综合分值 =（会议引导力 + 管理洞察力 + 建议与推动力）÷ 3。</div>
+        <div class="rubric-title">维度定义</div>
+        <div class="dim-table">
+          <table>
+            <thead><tr><th>维度</th><th>重点记录什么</th><th>可观察的实际表现</th></tr></thead>
+            <tbody>
+              <tr><td>会议引导力</td><td>是否让会议有效推进</td><td>是否聚焦议题、抓住关键问题、推动形成明确结论或待办事项</td></tr>
+              <tr><td>管理洞察力</td><td>是否体现管理思考</td><td>是否识别问题本质、分析原因与影响、兼顾全校整体利益</td></tr>
+              <tr><td>建议与推动力</td><td>是否提出有效解决方案</td><td>建议是否具体可行、责任与路径是否清晰、是否推动后续落实</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rubric-title">评分标准</div>
+        <div class="rubric-header">
+          <div class="rh">显著超出预期</div>
+          <div class="rh">表现突出</div>
+          <div class="rh">符合基本要求</div>
+          <div class="rh">部分达到要求</div>
+          <div class="rh">未达到基本要求</div>
+        </div>
+        <div class="rubric-title" style="margin-top:12px;">会议引导力</div>
+        <div class="rubric-grid">
+          <div class="rubric-card"><div class="level">5</div><div class="desc">主动引导会议节奏，精准追问/打断，明显提升会议效率</div></div>
+          <div class="rubric-card"><div class="level">4</div><div class="desc">能主动介入并有效引导部分议题</div></div>
+          <div class="rubric-card"><div class="level">3</div><div class="desc">基本参与会议引导，达到轮值要求</div></div>
+          <div class="rubric-card"><div class="level">2</div><div class="desc">偶有介入，但作用有限</div></div>
+          <div class="rubric-card"><div class="level">1</div><div class="desc">基本未体现会议引导</div></div>
+        </div>
+        <div class="rubric-title">管理洞察力</div>
+        <div class="rubric-grid">
+          <div class="rubric-card"><div class="level">5</div><div class="desc">能从现象发现深层问题，形成有价值的新洞察</div></div>
+          <div class="rubric-card"><div class="level">4</div><div class="desc">有较明显洞察，并能联系学校整体</div></div>
+          <div class="rubric-card"><div class="level">3</div><div class="desc">能发现问题并提出一定思考</div></div>
+          <div class="rubric-card"><div class="level">2</div><div class="desc">主要停留在现象描述</div></div>
+          <div class="rubric-card"><div class="level">1</div><div class="desc">观点较泛，缺乏有效思考</div></div>
+        </div>
+        <div class="rubric-title">建议与推动力</div>
+        <div class="rubric-grid">
+          <div class="rubric-card"><div class="level">5</div><div class="desc">建议清晰、可执行，并推动形成行动/闭环</div></div>
+          <div class="rubric-card"><div class="level">4</div><div class="desc">有明确且较可行的建议</div></div>
+          <div class="rubric-card"><div class="level">3</div><div class="desc">能提出基本解决思路</div></div>
+          <div class="rubric-card"><div class="level">2</div><div class="desc">建议较模糊或可执行性较弱</div></div>
+          <div class="rubric-card"><div class="level">1</div><div class="desc">只发现问题，缺乏建议</div></div>
         </div>
       </div>
 
-      <div id="std-manual" class="hidden">
-        <div class="note-box">月度分由陈琳人工评定。每评一维，至少写清一件具体事项（哪件事、什么时间、怎么处理、结果如何）；没有事项支撑的维度最高 3 分。</div>
-
-        <div class="section-title">决策与判断</div>
-        <table class="rubric-table">
-          <tr><th>分</th><th>等级</th><th>描述</th></tr>
-          <tr><td>5</td><td>显著超出预期</td><td>判断精准迅速，能从全局视角作出高质量决策，并主动预判问题</td></tr>
-          <tr><td>4</td><td>表现突出</td><td>判断较准确，能把握关键，决策稳妥且响应及时</td></tr>
-          <tr><td>3</td><td>符合基本要求</td><td>能按要求作出判断，基本满足日常管理需要</td></tr>
-          <tr><td>2</td><td>部分达到要求</td><td>偶有判断偏差或响应偏慢，需要他人提醒或修正</td></tr>
-          <tr><td>1</td><td>未达到基本要求</td><td>判断明显不足，决策迟缓或失误，影响事务推进</td></tr>
-        </table>
-
-        <div class="section-title">协调与闭环</div>
-        <table class="rubric-table">
-          <tr><th>分</th><th>等级</th><th>描述</th></tr>
-          <tr><td>5</td><td>显著超出预期</td><td>主动跨部门协调，强力推动重点事项闭环，成效显著</td></tr>
-          <tr><td>4</td><td>表现突出</td><td>协调较顺畅，能调动资源并持续跟进，多数事项落地</td></tr>
-          <tr><td>3</td><td>符合基本要求</td><td>能完成基本协调与跟进，推动常规事务推进</td></tr>
-          <tr><td>2</td><td>部分达到要求</td><td>协调主动性不足，推动力度有限，部分事项悬而未决</td></tr>
-          <tr><td>1</td><td>未达到基本要求</td><td>协调困难，推动乏力，事项长期无进展</td></tr>
-        </table>
-
-        <div class="section-title">风险与责任意识</div>
-        <table class="rubric-table">
-          <tr><th>分</th><th>等级</th><th>描述</th></tr>
-          <tr><td>5</td><td>显著超出预期</td><td>风险意识强，提前防范并妥善处置；对外形象得体，口碑佳</td></tr>
-          <tr><td>4</td><td>表现突出</td><td>能识别常见风险并妥善处理；形象维护较好</td></tr>
-          <tr><td>3</td><td>符合基本要求</td><td>基本具备风险意识，能按规范处理常规情况</td></tr>
-          <tr><td>2</td><td>部分达到要求</td><td>风险意识较弱，偶有疏漏；形象维护需加强</td></tr>
-          <tr><td>1</td><td>未达到基本要求</td><td>风险意识不足，出现明显疏漏或形象受损情况</td></tr>
-        </table>
-
-        <div class="note-box">月度综合 =（决策与判断 + 协调与闭环 + 风险与责任意识）÷ 3，保留 1 位小数。完整版见 <span>完整版见校内文档</span> 第六节。</div>
+      <div id="std-month" class="hidden">
+        <div class="hint">轮值管理履职综合得分 =（决策与判断 + 协调与闭环 + 风险与责任意识）÷ 3。</div>
+        <div class="rubric-title">维度定义</div>
+        <div class="dim-table">
+          <table>
+            <thead><tr><th>维度</th><th>重点记录什么</th><th>可观察的实际表现</th></tr></thead>
+            <tbody>
+              <tr><td>决策与判断</td><td>日常管理决策是否及时、合理</td><td>能否判断问题轻重缓急，在职责范围内及时决策；遇到超出权限的事项，能否及时上报或寻求支持</td></tr>
+              <tr><td>协调与闭环</td><td>跨部门协同和事项落实情况</td><td>能否明确责任、协调资源、跟进进度，推动事项形成结果；遇到阻碍时能否及时协调解决</td></tr>
+              <tr><td>风险与责任意识</td><td>风险识别、应急处理及学校形象维护</td><td>能否及时识别并报告安全、舆情、接待等风险，按职责妥善处理，避免问题扩大</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rubric-title">评分标准</div>
+        <div class="rubric-header">
+          <div class="rh">显著超出预期</div>
+          <div class="rh">表现突出</div>
+          <div class="rh">符合基本要求</div>
+          <div class="rh">部分达到要求</div>
+          <div class="rh">未达到基本要求</div>
+        </div>
+        <div class="rubric-title" style="margin-top:12px;">决策与判断</div>
+        <div class="rubric-grid">
+          <div class="rubric-card"><div class="level">5</div><div class="desc">判断精准迅速，能从全局视角作出高质量决策，并主动预判问题</div></div>
+          <div class="rubric-card"><div class="level">4</div><div class="desc">判断较准确，能把握关键，决策稳妥且响应及时</div></div>
+          <div class="rubric-card"><div class="level">3</div><div class="desc">能按要求作出判断，基本满足日常管理需要</div></div>
+          <div class="rubric-card"><div class="level">2</div><div class="desc">偶有判断偏差或响应偏慢，需要他人提醒或修正</div></div>
+          <div class="rubric-card"><div class="level">1</div><div class="desc">判断明显不足，决策迟缓或失误，影响事务推进</div></div>
+        </div>
+        <div class="rubric-title">协调与闭环</div>
+        <div class="rubric-grid">
+          <div class="rubric-card"><div class="level">5</div><div class="desc">主动跨部门协调，强力推动重点事项闭环，成效显著</div></div>
+          <div class="rubric-card"><div class="level">4</div><div class="desc">协调较顺畅，能调动资源并持续跟进，多数事项落地</div></div>
+          <div class="rubric-card"><div class="level">3</div><div class="desc">能完成基本协调与跟进，推动常规事务推进</div></div>
+          <div class="rubric-card"><div class="level">2</div><div class="desc">协调主动性不足，推动力度有限，部分事项悬而未决</div></div>
+          <div class="rubric-card"><div class="level">1</div><div class="desc">协调困难，推动乏力，事项长期无进展</div></div>
+        </div>
+        <div class="rubric-title">风险与责任意识</div>
+        <div class="rubric-grid">
+          <div class="rubric-card"><div class="level">5</div><div class="desc">风险意识强，提前防范并妥善处置；对外形象得体，口碑佳</div></div>
+          <div class="rubric-card"><div class="level">4</div><div class="desc">能识别常见风险并妥善处理；形象维护较好</div></div>
+          <div class="rubric-card"><div class="level">3</div><div class="desc">基本具备风险意识，能按规范处理常规情况</div></div>
+          <div class="rubric-card"><div class="level">2</div><div class="desc">风险意识较弱，偶有疏漏；形象维护需加强</div></div>
+          <div class="rubric-card"><div class="level">1</div><div class="desc">风险意识不足，出现明显疏漏或形象受损情况</div></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="footer-note">轮值校长履职看板 · 本地版 · 数据更新由工作助手执行</div>
 </div>
 
-<!-- 通用弹窗 -->
-<div class="mask" id="detail_mask" onclick="if(event.target===this)closeDetail()">
+<!-- ============ 登录弹窗 ============ -->
+<div class="mask" id="login_mask">
+  <div class="login-card">
+    <h3>管理员登录</h3>
+    <div class="sub">登录后可录入、修改并保存轮值记录数据。</div>
+    <div class="login-tabs">
+      <button id="lt_login" class="on" onclick="switchTab('login')">密码登录</button>
+      <button id="lt_signup" onclick="switchTab('signup')">注册管理员</button>
+    </div>
+
+    <div id="login_pane">
+      <input type="text" id="lg_email" placeholder="管理员邮箱">
+      <input type="password" id="lg_pwd" placeholder="密码">
+      <button class="btn-lime" style="width:100%;" onclick="doLogin()">登录</button>
+    </div>
+
+    <div id="signup_pane" class="hidden">
+      <input type="text" id="su_email" placeholder="管理员邮箱">
+      <div class="row">
+        <input type="text" id="su_code" placeholder="验证码" style="flex:1;margin-bottom:0;">
+        <button class="btn-ghost btn-sm" type="button" onclick="sendCode()">获取验证码</button>
+      </div>
+      <input type="password" id="su_pwd" placeholder="设置密码（6位以上）">
+      <button class="btn-lime" style="width:100%;" onclick="doSignup()">注册并成为管理员</button>
+    </div>
+
+    <div class="login-err" id="login_err"></div>
+    <div style="margin-top:10px;text-align:right;">
+      <button class="link-btn" onclick="closeLogin()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 会议详情弹窗 ============ -->
+<div class="mask" id="detail_mask" onclick="if(event.target===this)closeMeetingDetail()">
   <div class="detail-card">
     <div class="detail-head">
       <h3 id="detail_title">详情</h3>
-      <button class="btn-ghost btn-sm" onclick="closeDetail()">关闭</button>
+      <button class="back" onclick="closeMeetingDetail()">关闭</button>
     </div>
     <div class="detail-body" id="detail_body"></div>
   </div>
 </div>
 
-<!-- 数据说明弹窗 -->
-<div class="mask" id="note_mask" onclick="if(event.target===this)closeNote()">
-  <div class="detail-card">
-    <div class="detail-head"><h3>数据说明</h3><button class="btn-ghost btn-sm" onclick="closeNote()">关闭</button></div>
-    <div class="detail-body" id="note_body">
-      <div class="detail-block"><div class="lbl">数据来源</div><div class="val">
-        原 WorkBuddy 云端看板已迁移到本地：12 条校办会记录、2 条月度记录、1 条月度卡，全部转存为 <code>data/records.json</code>。<br>
-        每周一校办会结束后，由工作助手读取听记、自动评分并写回该文件，看板自动更新。
-      </div></div>
-      <div class="detail-block"><div class="lbl">自动分与人工分</div><div class="val">
-        校办会三维度（引导力/洞察力/推动力）自动生成，带证据与置信度；可在会议详情页人工覆盖。<br>
-        月度三维度（决策/协调/风险）由陈琳人工评分；如需 AI 参考，把当月重要事项记录交给工作助手分析。
-      </div></div>
-      <div class="detail-block"><div class="lbl">本机修改</div><div class="val">
-        看板内的人工覆盖与月度录入保存在本机浏览器；点「月度轮值管理 → 导出本地修改」，把 JSON 交给工作助手合并进正式数据。
-      </div></div>
-      <div class="detail-block"><div class="lbl">文件位置</div><div class="val">
-        看板：<code>轮值校长履职看板/board/index.html</code><br>
-        数据：<code>轮值校长履职看板/data/records.json</code><br>
-        标准：<code>轮值校长履职看板/评分标准/自动评分标准.md</code>
-      </div></div>
+<div class="toast" id="toast"></div>
+
+<!-- ============ 雷达图放大弹窗 ============ -->
+<div class="mask" id="radar_mask" onclick="if(event.target===this)closeRadarZoom()">
+  <div class="radar-zoom-card">
+    <div class="detail-head">
+      <h3 id="radar_zoom_title">六维管理能力雷达（放大）</h3>
+      <button class="back" onclick="closeRadarZoom()">关闭</button>
     </div>
+    <div class="radar-zoom-body" id="radar_zoom_body"></div>
   </div>
 </div>
-
-<div id="toast" class="toast"></div>
+<datalist id="principalList"></datalist>
 
 <script>window.BOARD_DEFERRED = true; window.BOARD_SHARE_MODE = true;</script>
-<script src="board.js"></script>
+<script src="local-cloud-adapter.js"></script>
+<script src="app-local.js"></script>
 <script src="share-loader.js"></script>
 
 <div id="share_gate" class="share-gate">
