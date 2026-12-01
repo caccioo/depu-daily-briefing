@@ -1,0 +1,27 @@
+/* 分享查阅版样式 */
+.share-banner{
+  background:#004844;color:#C8F04B;text-align:center;
+  font-size:12.5px;font-weight:700;letter-spacing:.5px;
+  padding:8px 16px;border-bottom:3px solid #C8F04B;
+}
+.share-gate{
+  position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#004844 0%,#0a5d57 100%);padding:24px;
+}
+.share-gate-card{
+  background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.3);
+  max-width:440px;width:100%;padding:38px 34px;text-align:center;
+}
+.share-gate-badge{
+  width:52px;height:52px;border-radius:50%;background:#C8F04B;color:#004844;
+  font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;
+  font-size:15px;letter-spacing:1px;
+}
+.share-gate-card h2{margin:0 0 14px;font-size:21px;color:#004844;font-weight:900;}
+.share-gate-card p{font-size:13.5px;color:#4e5969;line-height:1.8;margin:0 0 8px;}
+.share-gate-hint{font-size:12px;color:#8a9691;margin-top:14px!important;}
+@media (prefers-color-scheme:dark){
+  .share-gate-card{background:#23232a;}
+  .share-gate-card h2{color:#e5e6eb;}
+  .share-gate-card p{color:#a9aeb8;}
+}

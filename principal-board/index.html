@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>轮值校长履职看板</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="board.css">
+<link rel="stylesheet" href="local.css">
+<link rel="stylesheet" href="share.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="badge">德普</div>
+    <h1>轮值校长履职看板</h1>
+  </div>
+  <div class="admin-zone">
+    <span class="admin-tag show">自动评分 · 本地版</span>
+    <button class="btn-admin" onclick="openNote()">数据说明</button>
+  </div>
+</header>
+
+<div class="share-banner">分享查阅版 · 数据由工作助手每周校办会后更新</div>
+<div class="wrap">
+
+  <!-- 首页 -->
+  <div id="view-home">
+    <div class="home-title-area">
+      <h2>两大模块 · 全景掌握</h2>
+      <p>目的：客观反映履职表现，服务于管理能力提升与学校管理效能优化<br>原则：轻量化、标准化、结果化</p>
+    </div>
+
+    <div class="boards">
+      <div class="board" onclick="showView('meeting')">
+        <div class="board-num">1</div>
+        <div class="board-title">校办会会议管理</div>
+        <div class="board-desc">每周一校办会结束后自动评分：从会议引导、管理洞察、建议推动三个维度打分，保留打断、提问、推进、观点等证据。</div>
+        <div class="board-status" id="home_meeting_status">—</div>
+        <div class="board-go">进入记录 <span>→</span></div>
+      </div>
+      <div class="board" onclick="showView('monthly')">
+        <div class="board-num">2</div>
+        <div class="board-title">月度轮值管理</div>
+        <div class="board-desc">对轮值校长整月履职情况人工评分：决策判断、协调闭环、风险意识三个维度，汇总当月综合表现与成长建议。</div>
+        <div class="board-status" id="home_monthly_status">—</div>
+        <div class="board-go">进入记录 <span>→</span></div>
+      </div>
+      <div class="board" onclick="showView('standards')">
+        <div class="board-num"><svg viewBox="0 0 24 24" style="width:18px;height:18px;fill:currentColor;"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="2"/><line x1="8" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="2"/><line x1="8" y1="18" x2="12" y2="18" stroke="currentColor" stroke-width="2"/></svg></div>
+        <div class="board-title">分值说明</div>
+        <div class="board-desc">自动评分标准与月度人工评分口径，统一 1–5 分的判定条件与证据要求，保障记录一致性。</div>
+        <div class="board-status">评分标准</div>
+        <div class="board-go">查看标准 <span>→</span></div>
+      </div>
+    </div>
+
+    <div class="principal-dashboard" id="principal_dashboard"></div>
+  </div>
+
+  <!-- 校办会会议管理 -->
+  <div id="view-meeting" class="module hidden">
+    <div class="module-head">
+      <span class="num">1</span><h2>校办会会议管理</h2>
+      <button class="back" onclick="showView('home')">返回</button>
+    </div>
+    <div class="module-body">
+      <div class="readonly-banner show">会议分由系统按听记自动生成，每条分数附证据。点击任意一行查看详情；如现场有摘要遗漏的介入，可在详情页人工覆盖。</div>
+
+      <div class="stat-row">
+        <div class="stat-card"><div class="v" id="stat_count">—</div><div class="k">已记录会议</div></div>
+        <div class="stat-card"><div class="v" id="stat_auto">—</div><div class="k">自动评分</div></div>
+        <div class="stat-card"><div class="v" id="stat_review">—</div><div class="k">待人工复核</div></div>
+        <div class="stat-card"><div class="v" id="stat_avg">—</div><div class="k">会议平均分</div></div>
+      </div>
+
+      <div class="grid g2" style="margin-bottom:14px;">
+        <div>
+          <label class="fld">按轮值校长筛选</label>
+          <select id="filter_principal" onchange="renderMeetingList()">
+            <option value="">全部</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld">按评分来源筛选</label>
+          <select id="filter_source" onchange="renderMeetingList()">
+            <option value="">全部</option>
+            <option value="auto">自动评分</option>
+            <option value="manual">历史人工 / 人工覆盖</option>
+            <option value="review">仅待复核</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="meeting-table">
+          <thead><tr><th>日期</th><th>轮值校长</th><th>引导力</th><th>洞察力</th><th>推动力</th><th>综合</th><th>评分来源</th></tr></thead>
+          <tbody id="meeting_tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="hint" style="margin-top:16px;">评分口径见「分值说明 → 自动评分标准」。自动分只认会议记录中可归因于轮值校长的行为；未被记录的不计分，可在详情页覆盖并写理由。</div>
+    </div>
+  </div>
+
+  <!-- 月度轮值管理 -->
+  <div id="view-monthly" class="module hidden">
+    <div class="module-head">
+      <span class="num">2</span><h2>月度轮值管理</h2>
+      <button class="back" onclick="showView('home')">返回</button>
+    </div>
+    <div class="module-body">
+      <div class="readonly-banner show">月度管理涉及跨周决策、协调与风险处置，暂不做自动抓取评分，由陈琳人工评分；如需 AI 参考，把当月重要事项记录交给工作助手分析。</div>
+
+      <div class="grid g2" style="margin-bottom:14px;">
+        <div>
+          <label class="fld">按轮值校长筛选</label>
+          <select id="filter_monthly" onchange="renderMonthlyList()">
+            <option value="">全部</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px;">
+          <button class="btn-primary local-only" onclick="openMonthlyForm()">＋ 录入 / 更新月度评分</button>
+          <button class="btn-ghost local-only" onclick="exportLocal()">导出本地修改</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="meeting-table">
+          <thead><tr><th>轮值周期</th><th>轮值校长</th><th>决策与判断</th><th>协调与闭环</th><th>风险与责任意识</th><th>综合</th><th>来源</th></tr></thead>
+          <tbody id="monthly_tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="hint" style="margin-top:16px;">月度综合 =（决策与判断 + 协调与闭环 + 风险与责任意识）÷ 3。录入后保存在本机浏览器；点「导出本地修改」可把评分交给工作助手合并进正式数据。</div>
+    </div>
+  </div>
+
+  <!-- 分值说明 -->
+  <div id="view-standards" class="module hidden">
+    <div class="module-head">
+      <span class="num"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor;"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="2"/><line x1="8" y1="13" x2="16" y2="13" stroke="currentColor" stroke-width="2"/><line x1="8" y1="18" x2="12" y2="18" stroke="currentColor" stroke-width="2"/></svg></span><h2>分值说明</h2>
+      <button class="back" onclick="showView('home')">返回</button>
+    </div>
+    <div class="module-body">
+      <div class="std-tabs">
+        <button id="tab_auto" class="on" onclick="showStd('auto')">自动评分标准（会议）</button>
+        <button id="tab_manual" onclick="showStd('manual')">人工评分标准（月度）</button>
+      </div>
+
+      <div id="std-auto">
+        <div class="note-box">自动分只统计<b>会议记录中明确归因于轮值校长</b>的介入与观点。单设备收音、摘要未点名时，引导力可能偏低；可在详情页人工覆盖并写理由。完整版见项目内 <span>完整版见校内文档</span>。</div>
+
+        <div class="section-title">一、四个核心行为</div>
+        <table class="rubric-table">
+          <tr><th>行为</th><th>操作性定义</th><th>计分规则</th></tr>
+          <tr><td>打断</td><td>在他人发言中插入，并产生纠偏、追问、补充要求、时间控制、结论推进之一</td><td>计为有效介入 W；单纯插话、附和、闲聊不计</td></tr>
+          <tr><td>提问</td><td>指向事实、原因、依据、责任、时限、方案的问题</td><td>计入 Q；同一问题换说法只计 1 次</td></tr>
+          <tr><td>推进</td><td>把讨论转成明确结论、决定、责任人、时限、下一步</td><td>计入 C；主持人总结、轮值校长仅点头不计</td></tr>
+          <tr><td>轮值观点</td><td>轮值校长本人的判断、分析、建议</td><td>取摘要「核心发言提炼」或人工指定；转述、案例背景不计</td></tr>
+        </table>
+
+        <div class="section-title">二、会议引导力（G）</div>
+        <table class="rubric-table">
+          <tr><th>分</th><th>等级</th><th>自动判定条件</th></tr>
+          <tr><td>5</td><td>显著超出预期</td><td>W≥8 且 Q≥4 且 R≥2 且 C≥2</td></tr>
+          <tr><td>4</td><td>表现突出</td><td>W≥5 且 Q≥2 且 R≥1</td></tr>
+          <tr><td>3</td><td>符合基本要求</td><td>W≥3 且（Q≥1 或 C≥1）</td></tr>
+          <tr><td>2</td><td>部分达到要求</td><td>W=1–2；或 W=0 但观点≥120 字</td></tr>
+          <tr><td>1</td><td>未达到基本要求</td><td>W=0 且观点&lt;120 字</td></tr>
+        </table>
+
+        <div class="section-title">三、管理洞察力（I）</div>
+        <table class="rubric-table">
+          <tr><th>分</th><th>等级</th><th>自动判定条件</th></tr>
+          <tr><td>5</td><td>显著超出预期</td><td>因果链≥3 且事实依据≥2 且系统视角≥1 且判断句≥1</td></tr>
+          <tr><td>4</td><td>表现突出</td><td>因果链≥2 且事实依据≥1</td></tr>
+          <tr><td>3</td><td>符合基本要求</td><td>能识别问题，有原因或判断，但深度有限</td></tr>
+          <tr><td>2</td><td>部分达到要求</td><td>无因果链且无判断句；或观点&lt;80 字</td></tr>
+          <tr><td>1</td><td>未达到基本要求</td><td>观点&lt;30 字或无观点</td></tr>
+        </table>
+
+        <div class="section-title">四、建议与推动力（P）</div>
+        <table class="rubric-table">
+          <tr><th>分</th><th>等级</th><th>自动判定条件</th></tr>
+          <tr><td>5</td><td>显著超出预期</td><td>S≥3 且 L≥2 且具体性≥2 且有闭环表述</td></tr>
+          <tr><td>4</td><td>表现突出</td><td>S≥2 且 L≥1 且具体性≥1</td></tr>
+          <tr><td>3</td><td>符合基本要求</td><td>L≥1；或有具体性但未形成任务；或 S≥1 有基本思路</td></tr>
+          <tr><td>2</td><td>部分达到要求</td><td>S=0 但提出问题了；或建议笼统</td></tr>
+          <tr><td>1</td><td>未达到基本要求</td><td>无观点，或观点与议题无关</td></tr>
+        </table>
+
+        <div class="section-title">五、综合与等级</div>
+        <div class="note-box">
+          会议表现综合 =（G + I + P）÷ 3，保留 1 位小数。<br>
+          个人综合平均：有月度分时 = 0.6 × 会议均分 + 0.4 × 月度均分；无月度分时 = 会议均分。<br>
+          等级：≥4.5 优秀；3.5–4.4 良好；3.0–3.4 达标；2.0–2.9 待提升；&lt;2.0 未达到基本要求。
+        </div>
+      </div>
+
+      <div id="std-manual" class="hidden">
+        <div class="note-box">月度分由陈琳人工评定。每评一维，至少写清一件具体事项（哪件事、什么时间、怎么处理、结果如何）；没有事项支撑的维度最高 3 分。</div>
+
+        <div class="section-title">决策与判断</div>
+        <table class="rubric-table">
+          <tr><th>分</th><th>等级</th><th>描述</th></tr>
+          <tr><td>5</td><td>显著超出预期</td><td>判断精准迅速，能从全局视角作出高质量决策，并主动预判问题</td></tr>
+          <tr><td>4</td><td>表现突出</td><td>判断较准确，能把握关键，决策稳妥且响应及时</td></tr>
+          <tr><td>3</td><td>符合基本要求</td><td>能按要求作出判断，基本满足日常管理需要</td></tr>
+          <tr><td>2</td><td>部分达到要求</td><td>偶有判断偏差或响应偏慢，需要他人提醒或修正</td></tr>
+          <tr><td>1</td><td>未达到基本要求</td><td>判断明显不足，决策迟缓或失误，影响事务推进</td></tr>
+        </table>
+
+        <div class="section-title">协调与闭环</div>
+        <table class="rubric-table">
+          <tr><th>分</th><th>等级</th><th>描述</th></tr>
+          <tr><td>5</td><td>显著超出预期</td><td>主动跨部门协调，强力推动重点事项闭环，成效显著</td></tr>
+          <tr><td>4</td><td>表现突出</td><td>协调较顺畅，能调动资源并持续跟进，多数事项落地</td></tr>
+          <tr><td>3</td><td>符合基本要求</td><td>能完成基本协调与跟进，推动常规事务推进</td></tr>
+          <tr><td>2</td><td>部分达到要求</td><td>协调主动性不足，推动力度有限，部分事项悬而未决</td></tr>
+          <tr><td>1</td><td>未达到基本要求</td><td>协调困难，推动乏力，事项长期无进展</td></tr>
+        </table>
+
+        <div class="section-title">风险与责任意识</div>
+        <table class="rubric-table">
+          <tr><th>分</th><th>等级</th><th>描述</th></tr>
+          <tr><td>5</td><td>显著超出预期</td><td>风险意识强，提前防范并妥善处置；对外形象得体，口碑佳</td></tr>
+          <tr><td>4</td><td>表现突出</td><td>能识别常见风险并妥善处理；形象维护较好</td></tr>
+          <tr><td>3</td><td>符合基本要求</td><td>基本具备风险意识，能按规范处理常规情况</td></tr>
+          <tr><td>2</td><td>部分达到要求</td><td>风险意识较弱，偶有疏漏；形象维护需加强</td></tr>
+          <tr><td>1</td><td>未达到基本要求</td><td>风险意识不足，出现明显疏漏或形象受损情况</td></tr>
+        </table>
+
+        <div class="note-box">月度综合 =（决策与判断 + 协调与闭环 + 风险与责任意识）÷ 3，保留 1 位小数。完整版见 <span>完整版见校内文档</span> 第六节。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">轮值校长履职看板 · 本地版 · 数据更新由工作助手执行</div>
+</div>
+
+<!-- 通用弹窗 -->
+<div class="mask" id="detail_mask" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-card">
+    <div class="detail-head">
+      <h3 id="detail_title">详情</h3>
+      <button class="btn-ghost btn-sm" onclick="closeDetail()">关闭</button>
+    </div>
+    <div class="detail-body" id="detail_body"></div>
+  </div>
+</div>
+
+<!-- 数据说明弹窗 -->
+<div class="mask" id="note_mask" onclick="if(event.target===this)closeNote()">
+  <div class="detail-card">
+    <div class="detail-head"><h3>数据说明</h3><button class="btn-ghost btn-sm" onclick="closeNote()">关闭</button></div>
+    <div class="detail-body" id="note_body">
+      <div class="detail-block"><div class="lbl">数据来源</div><div class="val">
+        原 WorkBuddy 云端看板已迁移到本地：12 条校办会记录、2 条月度记录、1 条月度卡，全部转存为 <code>data/records.json</code>。<br>
+        每周一校办会结束后，由工作助手读取听记、自动评分并写回该文件，看板自动更新。
+      </div></div>
+      <div class="detail-block"><div class="lbl">自动分与人工分</div><div class="val">
+        校办会三维度（引导力/洞察力/推动力）自动生成，带证据与置信度；可在会议详情页人工覆盖。<br>
+        月度三维度（决策/协调/风险）由陈琳人工评分；如需 AI 参考，把当月重要事项记录交给工作助手分析。
+      </div></div>
+      <div class="detail-block"><div class="lbl">本机修改</div><div class="val">
+        看板内的人工覆盖与月度录入保存在本机浏览器；点「月度轮值管理 → 导出本地修改」，把 JSON 交给工作助手合并进正式数据。
+      </div></div>
+      <div class="detail-block"><div class="lbl">文件位置</div><div class="val">
+        看板：<code>轮值校长履职看板/board/index.html</code><br>
+        数据：<code>轮值校长履职看板/data/records.json</code><br>
+        标准：<code>轮值校长履职看板/评分标准/自动评分标准.md</code>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>window.BOARD_DEFERRED = true; window.BOARD_SHARE_MODE = true;</script>
+<script src="board.js"></script>
+<script src="share-loader.js"></script>
+
+<div id="share_gate" class="share-gate">
+  <div class="share-gate-card">
+    <div class="share-gate-badge">德普</div>
+    <h2>轮值校长履职看板</h2>
+    <p id="share_msg">正在验证分享链接…</p>
+    <p class="share-gate-hint">请使用完整分享链接打开；链接不完整时无法查阅。</p>
+  </div>
+</div>
+
+</body>
+</html>
