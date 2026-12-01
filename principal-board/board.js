@@ -223,12 +223,20 @@
         '</div>';
     }
 
+    if (a && a.audioReview) {
+      const ar = a.audioReview;
+      h += '<div class="evidence-block"><h4>音频复核（待确认）</h4>' +
+        '<div class="meta">逐字稿定位到 ' + (ar.candidates || 0) + ' 条孟校候选发言；若确认，建议分 G' + ar.proposed.guide + ' / I' + ar.proposed.insight + ' / P' + ar.proposed.push + ' = ' + fmt(ar.proposedScore) + '。</div>' +
+        (SHARE ? '' : '<div class="detail-actions" style="margin-top:6px;"><button class="btn-ghost btn-sm" onclick="openFile(\'' + ar.path + '\')">查看候选清单</button></div>') +
+        '</div>';
+    }
+
     if (a && a.evidence) {
       const iv = (a.evidence.interventions || []);
       h += '<div class="evidence-block"><h4>行为证据</h4>' + (iv.length ? '<ul>' + iv.map(x => '<li>〔' + esc(x.section || '') + '〕' + esc(x.text) + '<div class="meta">' + esc((x.verbs || []).join('、')) + (x.is_question ? ' · 提问' : '') + (x.is_redirect ? ' · 纠偏' : '') + (x.is_conclusion ? ' · 结论' : '') + '</div></li>').join('') + '</ul>' : '<div class="meta">摘要中没有明确归因于轮值校长的介入句。按标准，未记录的介入不计分。</div>');
       const hints = (a.evidence.leaderHints || []);
       if (hints.length) {
-        h += '<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);"><div class="meta" style="color:#8a5a00;font-weight:700;">待确认介入（摘要写“领导”，未点名，未计分）</div><ul>' + hints.map(x => '<li>' + esc(x.text) + '<div class="meta">〔' + esc(x.section || '') + '〕如确认是轮值校长，可人工覆盖。</div></li>').join('') + '</ul></div>';
+        h += '<div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);"><div class="meta" style="color:#8a5a00;font-weight:700;">摘要中未点名的发言（未计入轮值校长得分）</div><ul>' + hints.map(x => '<li>' + esc(x.text) + '<div class="meta">〔' + esc(x.section || '') + '〕' + (x.speaker ? '已确认：' + esc(x.speaker) + (x.department ? '（' + esc(x.department) + '）' : '') + '，非轮值校长。' : '未点名；请核对是否轮值校长，如有遗漏可人工覆盖。') + '</div></li>').join('') + '</ul></div>';
       }
       h += '</div>';
     }
